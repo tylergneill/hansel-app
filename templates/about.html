@@ -4,6 +4,8 @@
 <head>
     {% include 'components/head_shared.html' %}
     <title>HANSEL - About</title>
+    <script src="{{ url_for('static', filename='web/js/panditya_links.js') }}"></script>
+    <script src="{{ url_for('static', filename='web/js/panditya_widget.js') }}" defer></script>
 </head>
 <body>
 <div id="content">
@@ -89,6 +91,25 @@
                         <li>
                             The <a href="/getting_started">getting-started videos</a> should answer most questions. Let us know if not!
                             </li>
+                    </ul>
+                </li>
+                <li class="file-item" id="faq-panditya">
+                    <div class="link-and-caret">
+                        <a href="#" class="faq-question">What is Pāṇḍitya?</a>
+                        <details class="caret-details">
+                            <summary class="toggle-caret"></summary>
+                        </details>
+                    </div>
+                    <ul class="extra-links">
+                        <li>
+                            Each HANSEL e-text is registered in <a href="https://panditya.info/seti" target="_blank">SETI{{ ext_link_icon() }}</a>
+                            and linked to the relevant work and author records in the <a href="https://www.panditproject.org" target="_blank">Pandit Project{{ ext_link_icon() }}</a>.
+                            The <a href="https://panditya.info" target="_blank">Pāṇḍitya{{ ext_link_icon() }}</a> web app can then visualize
+                            the authorial and commentarial relationships among them.
+                            Here it opens over the page, from each text's "View Network on Pāṇḍitya" link,
+                            or for the whole collection:
+                            <a href="https://panditya.info/view?collection=HANSEL&amp;hops=0" target="_blank">View the entire HANSEL network</a>.
+                        </li>
                     </ul>
                 </li>
                 <li class="file-item" id="faq-contribute">
