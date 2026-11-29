@@ -20,21 +20,28 @@ const PANDITYA_BY_HOST = {
 
 /* "Local" means reachable on this machine or this LAN, not just loopback, so
    that HANSEL opened from a phone at 192.168.x.x:5052 links back to the same
-   host's Pāṇḍitya. Private ranges only: a public hostname is a deployment. */
+   host's Pāṇḍitya. Also any page on an explicit port (a deployment is served
+   on the standard ports), which covers addresses like 0.0.0.0:5052 or a bare
+   machine name that the list below misses. */
 const PRIVATE_IPV4 = /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
 
-function isLocal(hostname) {
-  return hostname === "localhost"
+function isLocal(hostname, port = "") {
+  return Boolean(port)
+      || hostname === "localhost"
+      || hostname === "0.0.0.0"
       || hostname === "[::1]"
       || hostname === "::1"
+      || hostname === "[::]"
+      || !hostname.includes(".")         // a bare machine name
       || hostname.endsWith(".localhost")
       || hostname.endsWith(".local")   // mDNS, e.g. my-mac.local
       || PRIVATE_IPV4.test(hostname);
 }
 
 function pandityaBase() {
-  if (isLocal(location.hostname)) return `http://${location.hostname}:${PANDITYA_LOCAL_PORT}/`;
-  return PANDITYA_BY_HOST[location.hostname] || null;
+  if (PANDITYA_BY_HOST[location.hostname]) return PANDITYA_BY_HOST[location.hostname];
+  if (isLocal(location.hostname, location.port)) return `http://${location.hostname}:${PANDITYA_LOCAL_PORT}/`;
+  return null;
 }
 
 /* The URL to use for a Pāṇḍitya link on this host: unchanged on production
