@@ -52,5 +52,8 @@ serve-lan:
 	@echo "Open in a Parallels VM:        http://10.211.55.2:$(LAN_PORT)/"
 	FLASK_APP=flask_app.py FLASK_DEBUG=1 python -m flask run --host=0.0.0.0 --port=$(LAN_PORT) --reload --no-debugger
 
+free-server-port:
+	kill $$(lsof -ti tcp:5052)
+
 # Cancels the built-in shell script rule
 %: %.sh
