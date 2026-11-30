@@ -9,6 +9,7 @@
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="{{ url_for('static', filename='web/js/sort.js') }}"></script>
     <script src="{{ url_for('static', filename='web/js/panditya_links.js') }}"></script>
+    <script src="{{ url_for('static', filename='web/js/panditya_widget.js') }}" defer></script>
 </head>
 <body>
 <div id="content">
@@ -51,6 +52,7 @@
                     '.txt': 'Plain-text',
                     '.doc': 'Word Doc',
                     '.docx': 'Word Doc',
+                    '.pdf': 'PDF',
                     '.xml': 'XML',
                     '.html': 'HTML',
                     '.md': 'Markdown'
@@ -94,7 +96,7 @@
                             <li>
                                 <a href="{{ item['Panditya URL'] }}" target="_blank" class="icon-link">
                                     <img src="{{ static_files_path }}/web/imgs/panditya.png" alt="Panditya" style="height: 20px; margin-left: -6px; margin-right: 9px;">
-                                    View Network on Pāṇḍitya{{ ext_link_icon() }}
+                                    View Network on Pāṇḍitya
                                 </a>
                             </li>
                             {% endif %}
@@ -112,7 +114,7 @@
                                     {% set original_submission_filename = item['Filename Base'] ~ original_submission_filename_ext %}
                                     <a href="{{ static_files_path }}/data/texts/original_submissions/{{ original_submission_filename }}" class="main-link">
                                         {% set ext = original_submission_filename_ext[1:] %}
-                                        {% set icon = ext if ext in ['doc', 'xml', 'txt'] else 'dl' %}
+                                        {% set icon = {'doc': 'doc', 'docx': 'doc', 'pdf': 'pdf', 'xml': 'xml', 'txt': 'txt'}.get(ext, 'dl') %}
                                         <img src="{{ static_files_path }}/web/imgs/{{ icon }}.png" alt="{{ 'download' if icon == 'dl' else icon }}" style="height: 20px; margin-left: -6px; margin-right: 8px;">
                                         Original Submission – {{ readable_ext }}{% if original_submission_filename_ext in ['.doc', '.docx', '.pdf'] %}{{ dl_icon() }}{% endif %}
                                     </a>
@@ -151,7 +153,7 @@
                                     <li>
                                         <a href="{{ file['url'] }}" class="main-link">
                                             {% set ext = file['filetype'][1:] if file['filetype'] else '' %}
-                                            {% set icon = ext if ext in ['doc', 'xml', 'txt'] else 'dl' %}
+                                            {% set icon = {'doc': 'doc', 'docx': 'doc', 'pdf': 'pdf', 'xml': 'xml', 'txt': 'txt'}.get(ext, 'dl') %}
                                             <img src="{{ static_files_path }}/web/imgs/{{ icon }}.png" alt="{{ icon }}" style="height: 20px; margin-left: -6px; margin-right: 8px;">
                                             {{ file['text'] }}
                                             {% if file['description'] %} - {{ file['description'] }}{% endif %}{% if file['filetype'] in ['.doc', '.docx', '.pdf'] %}{{ dl_icon() }}{% endif %}
