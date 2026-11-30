@@ -39,8 +39,16 @@ test:
 test-all-platforms:
 	pytest tests/ -v
 
-ngrok:
-	ngrok http 5051
+# serve-lan: `make run`, but first print the addresses where other devices can reach
+# it (a phone on the same Wi-Fi, or a Parallels VM). Docker publishes the port on
+# every interface.
+serve-lan:
+	@echo "Open on a phone (same Wi-Fi):  http://$$(ipconfig getifaddr en0 || ipconfig getifaddr en1):5052/"
+	@echo "Open in a Parallels VM:        http://10.211.55.2:5052/"
+	@$(MAKE) run
+
+free-server-port:
+	kill $$(lsof -ti tcp:5052)
 
 # Cancels the built-in shell script rule
 %: %.sh
