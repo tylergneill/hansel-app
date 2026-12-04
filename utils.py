@@ -145,18 +145,19 @@ def get_edition_url(record):
     """
     URL for the "Edition (Printed)" link next to 'Edition Short'.
 
-    By convention, the FIRST entry of 'Edition PDFs' describes the edition
-    that 'Edition Short' names; later entries are other editions (older
-    prints, the basis of a re-edition, etc.). So only the first entry is
-    looked at, and the first markdown link inside it, wherever it sits in
-    the string, is used. If that entry has no link (e.g. the PDF can't be
-    shared yet), there is no link at all: falling through to a later entry
-    would put the edition's name on a different book.
+    By convention, the FIRST entry of 'Edition PDFs' is the PDF of the
+    edition that 'Edition Short' names; later entries are other editions
+    (older prints, the basis of a re-edition, etc.). So only the first
+    entry is looked at, and only if the entry itself is a link, i.e.
+    "[text](url)" at its start. An entry like "No PDF of the [... volume]
+    (...) can be shared" gives no link, so the "Edition (Printed)" item
+    is left off the page rather than pointing at a publisher's page or at
+    a different book.
     """
     entries = record.get('Edition PDFs') or []
     if not entries:
         return ''
-    match = re.search(r'\[[^\]]*\]\(([^)\s]+)\)', entries[0])
+    match = re.match(r'\[[^\]]*\]\(([^)\s]+)\)', entries[0])
     return match.group(1) if match else ''
 
 
