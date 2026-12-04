@@ -84,9 +84,9 @@
                                     Full Metadata - HTML
                                 </a>
                             </li>
-                            {% if item['PDFLinks'] %}
+                            {% if item['Edition URL'] %}
                             <li>
-                                <a href="{{ item['PDFLinks'][0]['url'] }}" target="_blank">
+                                <a href="{{ item['Edition URL'] }}" target="_blank">
                                     <img src="{{ static_files_path }}/web/imgs/edition.jpg" alt="metadata" style="height: 20px; margin-left: -4px; margin-right: 7px;">
                                     Edition (Printed): {{ item['Edition'] }}{{ ext_link_icon() }}
                                 </a>
@@ -313,8 +313,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         { 
               data: 'Edition',
               render: function(data, type, row) {
-                if (type === 'display' && row['PDFLinks'] && row['PDFLinks'].length > 0) {
-                  return `<a href="${row['PDFLinks'][0]['url']}" target="_blank">${data}</a>`;
+                if (type === 'display' && row['Edition URL']) {
+                  return `<a href="${row['Edition URL']}" target="_blank">${data}</a>`;
                 }
                 return data;
               }

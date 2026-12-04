@@ -2,6 +2,7 @@ import collections
 import json
 import logging
 import os
+import re
 import time
 from pathlib import Path
 from typing import Dict, List
@@ -140,16 +141,23 @@ def get_panditya_url(record):
     return 'https://panditya.info/view?' + urlencode(params)
 
 
-def get_pdf_links(record):
-    pdf_links = []
-    if 'Edition PDFs' in record:
-        for pdf_string in record['Edition PDFs']:
-            if pdf_string.startswith('[') and '](' in pdf_string:
-                parts = pdf_string.split('](')
-                text = parts[0][1:]
-                url = parts[1][:-1]
-                pdf_links.append({'text': text, 'url': url})
-    return pdf_links
+def get_edition_url(record):
+    """
+    URL for the "Edition (Printed)" link next to 'Edition Short'.
+
+    By convention, the FIRST entry of 'Edition PDFs' describes the edition
+    that 'Edition Short' names; later entries are other editions (older
+    prints, the basis of a re-edition, etc.). So only the first entry is
+    looked at, and the first markdown link inside it, wherever it sits in
+    the string, is used. If that entry has no link (e.g. the PDF can't be
+    shared yet), there is no link at all: falling through to a later entry
+    would put the edition's name on a different book.
+    """
+    entries = record.get('Edition PDFs') or []
+    if not entries:
+        return ''
+    match = re.search(r'\[[^\]]*\]\(([^)\s]+)\)', entries[0])
+    return match.group(1) if match else ''
 
 
 def get_other_contributors(record):
@@ -167,7 +175,7 @@ def process_metadata(raw_metadata: Dict[str, Dict]) -> List[Dict]:
             continue
         filename_base, original_submission_filename_extension = get_filename_info(record)
         panditya_url = get_panditya_url(record)
-        pdf_links = get_pdf_links(record)
+        edition_url = get_edition_url(record)
         metadata_subset.append({
             'Filename Base': filename_base,
             'Original Submission Filename Extension': original_submission_filename_extension,
@@ -175,7 +183,7 @@ def process_metadata(raw_metadata: Dict[str, Dict]) -> List[Dict]:
             'Author': get_author_info(record),
             'Panditya URL': panditya_url,
             'Edition': record['Edition Short'],
-            'PDFLinks': pdf_links,
+            'Edition URL': edition_url,
             'Size (kb)': record['File Size (KB)'],
             'Genre': ', '.join(record['Genres']),
             'Additional Files': record.get('Additional Files', []),
