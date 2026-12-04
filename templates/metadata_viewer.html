@@ -6,6 +6,8 @@
     <title>HANSEL - Metadata: {{ title }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="{{ url_for('static', filename='web/imgs/logo.png') }}">
+    {% set og_title = 'HANSEL - Metadata: ' ~ title %}
+    {% include 'components/social_meta.html' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='web/css/viewer_style.css') }}">
     <style>
         html { overflow: auto; height: auto; }
