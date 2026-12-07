@@ -465,6 +465,25 @@ document.addEventListener('DOMContentLoaded', () => {
         return Sanscript.t(text, 'iast', targetScheme);
     }
 
+    // The TOC sits outside #content, so it isn't transliterated along with it.
+    // Instead each TOC entry copies the title of the section heading it links
+    // to (minus the leading "§ "), so it always shows the heading in the
+    // current scheme, English parts (<span lang="en">) included.
+    function syncTocNames() {
+        document.querySelectorAll('#toc-list a[href^="#"]').forEach(link => {
+            const nameSpan = link.querySelector('.toc-name');
+            if (!nameSpan) return;
+            const heading = document.getElementById(link.getAttribute('href').slice(1));
+            if (!heading) return;
+            const title = heading.cloneNode(true);
+            const first = title.firstChild;
+            if (first && first.nodeType === Node.TEXT_NODE) {
+                first.nodeValue = first.nodeValue.replace(/^§\s*/, '');
+            }
+            nameSpan.innerHTML = title.innerHTML;
+        });
+    }
+
     function transliterate(targetScheme) {
         const reapplyImprovements = () => {
             const improvementsToggle = document.querySelector('input[onchange="toggleImprovements(this)"]');
@@ -478,6 +497,7 @@ document.addEventListener('DOMContentLoaded', () => {
             contentDiv.innerHTML = originalContent;
             reapplyImprovements();
             applyPdfHrefs();
+            syncTocNames();
             return;
         }
 
@@ -485,6 +505,7 @@ document.addEventListener('DOMContentLoaded', () => {
             contentDiv.innerHTML = transliteratedContent[targetScheme];
             reapplyImprovements();
             applyPdfHrefs();
+            syncTocNames();
             return;
         }
 
@@ -516,6 +537,7 @@ document.addEventListener('DOMContentLoaded', () => {
         contentDiv.innerHTML = tempDiv.innerHTML;
         reapplyImprovements();
         applyPdfHrefs();
+            syncTocNames();
     }
 
     transliterationSchemeSelect.addEventListener('change', (e) => {

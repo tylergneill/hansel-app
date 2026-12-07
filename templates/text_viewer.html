@@ -224,7 +224,7 @@
         <ul id="toc-list">
             {% for item in context.toc %}
             <li>
-                <a href="#{{ item.id }}">§ {{ item.name }} (p.{{ item.page }})</a>
+                <a href="#{{ item.id }}">§ <span class="toc-name">{{ item.name }}</span> (p.{{ item.page }})</a>
             </li>
             {% endfor %}
         </ul>
