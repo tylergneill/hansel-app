@@ -117,19 +117,27 @@ def get_author_info(record):
     return ''
 
 
-def get_pandit_author_info(record):
-    if 'Pandit Author IDs' in record:
-        author_ids = record['Pandit Author IDs']
-        if isinstance(author_ids, list):
-            return ','.join(author_ids)
-        return str(author_ids)
-    if 'Pandit Attributed Author ID' in record:
-        return record['Pandit Attributed Author ID']
+def get_pandit_ids(record, kind):
+    """
+    Comma-joined Pandit IDs of one kind ('Work', 'Author' or
+    'Attributed Author'). hansel-data names the heading singular for one ID and
+    plural for several ("Pandit Author ID" / "Pandit Author IDs"), so read either.
+    """
+    for key in (f'Pandit {kind} ID', f'Pandit {kind} IDs'):
+        if key in record:
+            ids = record[key]
+            if isinstance(ids, list):
+                return ','.join(ids)
+            return str(ids)
     return ''
+
+
+def get_pandit_author_info(record):
+    return get_pandit_ids(record, 'Author') or get_pandit_ids(record, 'Attributed Author')
 
 def get_panditya_url(record):
     pandit_author = get_pandit_author_info(record)
-    pandit_work = record.get('Pandit Work ID', '')
+    pandit_work = get_pandit_ids(record, 'Work')
     if not(pandit_author or pandit_work):
         return ''
 
