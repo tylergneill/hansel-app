@@ -495,6 +495,11 @@ document.addEventListener('DOMContentLoaded', () => {
         let node;
         while ((node = walker.nextNode())) {
             const parent = node.parentElement;
+            // Not Sanskrit, e.g. an English part of a section title, marked
+            // <span lang="en"> by hansel-data's HTML converter.
+            if (parent.closest('span[lang="en"]')) {
+                continue;
+            }
             if (parent.classList.contains('lb-label') ||
                 parent.classList.contains('pb-label') ||
                 parent.classList.contains('editorial-coord')) {
