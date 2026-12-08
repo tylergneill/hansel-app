@@ -6,6 +6,8 @@
     <title>HANSEL - {{ context.title }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="{{ url_for('static', filename='web/imgs/logo.png') }}">
+    {% set og_title = 'HANSEL - ' ~ context.title %}
+    {% include 'components/social_meta.html' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='web/css/viewer_style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='web/css/rich_content_style.css') }}">
     {% if context.has_verses %}
@@ -222,7 +224,7 @@
         <ul id="toc-list">
             {% for item in context.toc %}
             <li>
-                <a href="#{{ item.id }}">§ {{ item.name }} (p.{{ item.page }})</a>
+                <a href="#{{ item.id }}">§ <span class="toc-name">{{ item.name }}</span> (p.{{ item.page }})</a>
             </li>
             {% endfor %}
         </ul>

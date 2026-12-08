@@ -2,6 +2,7 @@ import collections
 import json
 import logging
 import os
+import re
 import time
 from pathlib import Path
 from typing import Dict, List
@@ -116,19 +117,27 @@ def get_author_info(record):
     return ''
 
 
-def get_pandit_author_info(record):
-    if 'Pandit Author IDs' in record:
-        author_ids = record['Pandit Author IDs']
-        if isinstance(author_ids, list):
-            return ','.join(author_ids)
-        return str(author_ids)
-    if 'Pandit Attributed Author ID' in record:
-        return record['Pandit Attributed Author ID']
+def get_pandit_ids(record, kind):
+    """
+    Comma-joined Pandit IDs of one kind ('Work', 'Author' or
+    'Attributed Author'). hansel-data names the heading singular for one ID and
+    plural for several ("Pandit Author ID" / "Pandit Author IDs"), so read either.
+    """
+    for key in (f'Pandit {kind} ID', f'Pandit {kind} IDs'):
+        if key in record:
+            ids = record[key]
+            if isinstance(ids, list):
+                return ','.join(ids)
+            return str(ids)
     return ''
+
+
+def get_pandit_author_info(record):
+    return get_pandit_ids(record, 'Author') or get_pandit_ids(record, 'Attributed Author')
 
 def get_panditya_url(record):
     pandit_author = get_pandit_author_info(record)
-    pandit_work = record.get('Pandit Work ID', '')
+    pandit_work = get_pandit_ids(record, 'Work')
     if not(pandit_author or pandit_work):
         return ''
 
@@ -140,16 +149,24 @@ def get_panditya_url(record):
     return 'https://panditya.info/view?' + urlencode(params)
 
 
-def get_pdf_links(record):
-    pdf_links = []
-    if 'Edition PDFs' in record:
-        for pdf_string in record['Edition PDFs']:
-            if pdf_string.startswith('[') and '](' in pdf_string:
-                parts = pdf_string.split('](')
-                text = parts[0][1:]
-                url = parts[1][:-1]
-                pdf_links.append({'text': text, 'url': url})
-    return pdf_links
+def get_edition_url(record):
+    """
+    URL for the "Edition (Printed)" link next to 'Edition Short'.
+
+    By convention, the FIRST entry of 'Edition PDFs' is the PDF of the
+    edition that 'Edition Short' names; later entries are other editions
+    (older prints, the basis of a re-edition, etc.). So only the first
+    entry is looked at, and only if the entry itself is a link, i.e.
+    "[text](url)" at its start. An entry like "No PDF of the [... volume]
+    (...) can be shared" gives no link, so the "Edition (Printed)" item
+    is left off the page rather than pointing at a publisher's page or at
+    a different book.
+    """
+    entries = record.get('Edition PDFs') or []
+    if not entries:
+        return ''
+    match = re.match(r'\[[^\]]*\]\(([^)\s]+)\)', entries[0])
+    return match.group(1) if match else ''
 
 
 def get_other_contributors(record):
@@ -167,7 +184,7 @@ def process_metadata(raw_metadata: Dict[str, Dict]) -> List[Dict]:
             continue
         filename_base, original_submission_filename_extension = get_filename_info(record)
         panditya_url = get_panditya_url(record)
-        pdf_links = get_pdf_links(record)
+        edition_url = get_edition_url(record)
         metadata_subset.append({
             'Filename Base': filename_base,
             'Original Submission Filename Extension': original_submission_filename_extension,
@@ -175,7 +192,7 @@ def process_metadata(raw_metadata: Dict[str, Dict]) -> List[Dict]:
             'Author': get_author_info(record),
             'Panditya URL': panditya_url,
             'Edition': record['Edition Short'],
-            'PDFLinks': pdf_links,
+            'Edition URL': edition_url,
             'Size (kb)': record['File Size (KB)'],
             'Genre': ', '.join(record['Genres']),
             'Additional Files': record.get('Additional Files', []),
